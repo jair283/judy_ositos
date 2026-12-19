@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06050b">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Para ti, mi amor</title>
+  <style>
+    * {box-sizing:border-box}
+    :root {color-scheme:dark; --rosa:#ff99bd; --lado:min(94vw,61svh,620px)}
+    body {margin:0; background:#050409; color:#fff7f7; text-align:center}
+    main {
+      position:relative; isolation:isolate; display:grid; place-content:center;
+      justify-items:center; min-height:100vh; min-height:100svh; overflow:hidden;
+      padding: max(20px,env(safe-area-inset-top)) 0 max(20px,env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 50% 47%, #160e21 0%,#0c0814 36%,#06050b 67%,#040409 100%);
+    }
+    canvas {pointer-events:none; display:block}
+    #cielo {position:absolute; inset:0; width:100%; height:100%; z-index:-2}
+    .emblema {display:flex; gap:16px; align-items:center; justify-content:center; margin-bottom:clamp(12px,2.1svh,22px)}
+    .emblema::after,.emblema::before {content:""; width:62px; height:1px;
+      background:linear-gradient(90deg,transparent,#ee77ab88)}
+    .emblema::after {transform:scaleX(-1)}
+    .pixel {width:25px; height:22px; fill:#ff80aa; filter:drop-shadow(0 0 8px #ff498377); shape-rendering:crispEdges}
+    h1 {font:normal clamp(2.15rem,min(9.4vw,6.8svh),4.65rem)/1.18 Georgia,"Times New Roman",serif;
+      letter-spacing:-.043em; margin:0; text-shadow:0 0 30px #fcd0db22}
+    h1 em {color:var(--rosa); font-weight:400}
+    header {transition:opacity .38s,transform .38s}
+    .cambio header {opacity:0;transform:translateY(-8px)}
+    .escena {width:var(--lado); aspect-ratio:1.045; position:relative; margin:clamp(8px,2.7svh,32px) auto clamp(12px,3.1svh,40px)}
+    .escena::before {content:"";position:absolute;inset:0;z-index:-1; background:radial-gradient(ellipse,#ff337412,transparent 68%)}
+    #arte {width:128%;height:133.333%;position:absolute;left:-14%;top:-16.666%;
+      mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%); mask-size:130% 130%;mask-position:center;
+      -webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%); -webkit-mask-size:130% 130%;-webkit-mask-position:center}
+    button {cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+    #caja {position:absolute;inset:2% 6%;border:none;border-radius:25%;background:transparent}
+    #caja:disabled {cursor:default}
+    button:focus-visible {outline:2px solid #ffbad6; outline-offset:6px}
+    #accion {
+      display:flex;align-items:center;justify-content:center;gap:13px;
+      border:1px solid #fa8dae99; background:linear-gradient(120deg,#401929,#281327);
+      color:#ffe9f1; height:54px; padding:0 28px; border-radius:14px;
+      font:500 1rem/1.2 Menlo,Consolas,"Liberation Mono",monospace;
+      box-shadow:inset 0 1px #fff1,0 0 33px #fc478520;
+      transition:background-color .3s,box-shadow .35s,transform .3s,opacity .25s
+    }
+    #accion svg {width:19px;height:19px;color:var(--rosa);fill:none;
+      stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    #accion:not(:disabled):hover, .escena:has(#caja:hover:not(:disabled)) + #accion {
+      box-shadow:0 0 35px #ff5d9850; transform:translateY(-2px)}
+    #accion:active {transform:scale(.97)}
+    #accion:disabled {opacity:0;transform:translateY(5px);cursor:default}
+    .fin #accion {border-color:#ecacce55;background:#251727b0;box-shadow:none}
+    .fin .abrir,body:not(.fin) .repetir {display:none}
+    .sr {position:absolute; overflow:hidden; height:1px; width:1px; clip-path:inset(50%)}
+    @media(max-height:540px) {
+      :root {--lado:min(82vw,57svh)}
+      .emblema {display:none} h1 {font-size:1.8rem}
+      #accion {height:44px;font-size:.925rem} .escena{margin:6px auto 10px}
+      main {padding:10px 0}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <canvas id="cielo" aria-hidden="true"></canvas>
+  <header>
+    <div class="emblema" aria-hidden="true">
+      <svg class="pixel" viewBox="0 0 11 9"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1Z"/><path fill="#ffe1e8" d="M2 1h2v1H2zM1 2h1v1H1z"/></svg>
+    </div>
+    <h1>Para ti, <em>mi amor</em></h1>
+  </header>
+  <div class="escena">
+    <canvas id="arte" width="1690" height="1664" aria-hidden="true"></canvas>
+    <button type="button" id="caja" aria-label="Abrir la caja de regalo"></button>
+  </div>
+  <button type="button" id="accion">
+    <svg class="abrir" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8c0-4-2-6-4.1-6C4 2 4 8 12 8s8-6 4.1-6C14 2 12 4 12 8Z"/></svg>
+    <svg class="repetir" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.4 7"/></svg>
+    <span>Abrir regalo</span>
+  </button>
+  <p id="estado" role="status" class="sr"></p>
+  <noscript>Activa JavaScript para abrir la sorpresa.</noscript>
+</main>
+<script>
+"use strict";
+// Edita estos textos y la velocidad para personalizar el regalo.
+const inicio = ["Para ti, ", "mi amor"];
+const final = ["Tú y yo, ", "siempre"];
+const velocidad = 1; // 1.25 para ir más rápido, 0.75 para ir más despacio.
+const $ = s => document.querySelector(s);
+const cielo = $("#cielo"), arte = $("#arte"), btn = $("#accion"), caja = $("#caja");
+const ctx = arte.getContext("2d"), fondo = cielo.getContext("2d");
+const reducir = matchMedia("(prefers-reduced-motion: reduce)");
+const CX = arte.width/2, CY = arte.height/2;
+const letras = "+*:01x><.#%@o=";
+const rand = Math.random, TAU = Math.PI*2;
+const clamp = t => Math.max(0, Math.min(1,t));
+const suave = t => (t=clamp(t), t*t*(3-2*t));
+const curva = (t,a,b) => suave((t-a)/(b-a));
+const brillo = ["#ffd1dc","#ff86b8","#fa608e","#bfa5ff","#f4ebff","#fed489"];
+const sorteo = items => items[Math.floor(rand()*items.length)];
+function titulo([texto, rosa]) {
+  const cursiva = document.createElement("em");
+  cursiva.textContent = rosa;
+  $("h1").replaceChildren(texto,cursiva);
+}
+
+// Al abrir, las dos puntas del moño se estiran, la tapa sale despedida
+// y las paredes de la caja se pliegan hacia fuera.
+function regalo(t) {
+  const ahora=t;
+  if(modo==="espera") t=0;
+  if(t>2.65)return;
+  const desatar=curva(t,.27,1), abrir=curva(t,1.12,2.33);
+  const salir=curva(t,.9,1.76), luz=1-curva(t,1.7,2.56);
+  const impulso=Math.sin(curva(t,.81,1.28)*Math.PI);
+  const entrada=modo==="espera" ? curva(ahora,0,.74) : 1;
+  const escala=.90+.10*entrada+.035*Math.sin(entrada*Math.PI);
+  ctx.save();
+  ctx.translate(0,18+65*(1-entrada)+9*Math.sin(ahora*2.5)+30*impulso);
+  ctx.rotate(.037*Math.sin(t*27)*Math.sin(curva(t,0,.64)*Math.PI));
+  ctx.scale(escala+.055*impulso,escala-.06*impulso);
+  ctx.globalAlpha=entrada;
+  if(abrir>0){
+    for(const lado of [-1,1]){
+      ctx.save();
+      ctx.translate(lado*205*abrir,542+110*abrir);
+      ctx.rotate(lado*abrir*1.05);
+      ctx.scale(1,1-.88*abrir);
+      ctx.beginPath();ctx.rect(lado<0?-670:0,-1210,670,1320);ctx.clip();
+      poner(capas.base,0,-542,luz);
+      ctx.restore();
+    }
+  }else poner(capas.base);
+  poner(capas.cap,-455*salir,-808*salir,1-curva(t,1.22,1.73),1,1,-.74*salir);
+  for(const lado of [-1,1]){
+    const s=1-.87*desatar;
+    poner(lado<0?capas.bowL:capas.bowR, lado*desatar*321,-221*(1-s)-45*salir,
+      1-curva(t,.79,1.19),1+desatar*.72,s,-lado*.04*Math.sin(desatar*Math.PI));
+  }
+  poner(capas.knot,0,-245*desatar,1-desatar,1-desatar);
+  ctx.restore();
+}
+// Los caracteres nacen dentro de la caja, suben y después caen en su celda.
+// Una vez asentados, se reutiliza la capa exacta de la fila terminada.
+function ositos(t) {
+  const edad=t-1.04;
+  if(edad<0)return;
+  const respiro=edad>3.8?Math.sin((edad-3.8)*2)*5:0;
+  ctx.save();ctx.translate(0,respiro);
+  if(edad>=3.8) poner(capas.bears);
+  else {
+    const borde=Math.round(1248*clamp(1-(edad-1.95)/1.85));
+    if(borde<1248) ctx.drawImage(capas.bears,0,borde,1320,1248-borde,-660,-624+borde,1320,1248-borde);
+    for(const g of grupo.bears){
+      if(g.y>=borde-624)continue;
+      const n=(624-g.y)/1248, a=g.azar, fin=1.18+1.85*n+.72*a;
+      const inicio=fin-1.02-a*.22;
+      if(edad<inicio)continue;
+      if(edad>=fin){simbolo(g.x,g.y,g.letra,g.color);continue}
+      const k=clamp((edad-inicio)/(fin-inicio)), p=suave(k);
+      const vuelo=4*k*(1-k);
+      const x=g.x*(.16+.84*p)+vuelo*(a-.5)*622;
+      const y=32*(1-p)+p*g.y-vuelo*(494+383*a+g.y*.24);
+      if(k<.69 && a<.6)continue;
+      const c=k>.78?g.letra:letras[Math.floor(17*t+91*a)%letras.length];
+      simbolo(x,y,c,k>.78?g.color:brillo[Math.floor(6*a)],curva(k,0,.21)*(.63+.37*p));
+    }
+  }
+  ctx.globalAlpha=1;
+  if(t>4.17) {
+    const p=curva(t,4.17,5.15);
+    ctx.save();
+    ctx.beginPath();ctx.rect(-172,245,345*p,150);ctx.clip();
+    ctx.shadowColor="#fff0fa";ctx.shadowBlur=4;
+    poner(capas.love);ctx.restore();
+  }
+  ctx.restore();
+}
+function lluvia(t){
+  for(const p of gotas){
+    const edad=t-p.retardo;
+    if(edad<0||edad>p.vida)continue;
+    const k=edad/p.vida;
+    const y=56-(1070+p.v)*4*k*(1-k)+900*k;
+    const x=p.x*(1+1.4*k)+50*Math.sin(6*k+p.v);
+    simbolo(x,y,p.ch,p.color,curva(k,0,.12)*(1-curva(k,.74,1)));
+  }
+  ctx.globalAlpha=1;
+}
+let modo="espera", reloj=performance.now(), ultimo=-100, anterior=-100, bucle=0;
+function pintar(ms){
+  bucle=0;
+  const quieto=reducir.matches;
+  const t=quieto?10:(ms-reloj)*.001*velocidad;
+  const esInicio=modo==="espera";
+  if(ms-ultimo < (modo==="abriendo"?15:32) && !quieto){bucle=requestAnimationFrame(pintar);return}
+  ultimo=ms;
+  if(ms-anterior>70 || quieto){firmamento(quieto?0:ms*.001);anterior=ms}
+  ctx.clearRect(-CX,-CY,CX*2,CY*2);
+  decoracion(t,esInicio?1:1-curva(t,1,2)+.26*curva(t,4,5));
+  if(esInicio){sombra(t);regalo(t)}
+  else {
+    ositos(t);regalo(t);lluvia(t);
+    if(modo==="abriendo"){
+      document.body.classList.toggle("cambio",t>.86&&t<2.23);
+      if(t>1.42 && !document.body.classList.contains("dedicado")){
+        titulo(final);document.body.classList.add("dedicado");
+      }
+      if(t>=5.36){
+        modo="final";document.body.classList.add("fin");
+        btn.querySelector("span").textContent="Volver a ver";btn.disabled=false;
+        $("#estado").textContent="Dos ositos abrazan un corazón rosa que dice Te amo.";
+      }
+    }
+  }
+  if(!quieto)bucle=requestAnimationFrame(pintar);
+}
+function refrescar(){
+  cancelAnimationFrame(bucle);ultimo=-100;anterior=-100;
+  bucle=requestAnimationFrame(pintar);
+}
+function activar() {
+  if(modo==="abriendo")return;
+  const repetir=modo==="final";
+  modo="abriendo";btn.disabled=caja.disabled=true;
+  document.body.classList.remove("dedicado","fin","cambio");
+  titulo(inicio);$("#estado").textContent="Se abre la caja.";
+  reloj=performance.now()+(repetir?850:0);
+  refrescar();
+}
+function preparar(){
+  for(const nombre of ["base","cap","bowL","bowR","knot","bears","love"]){
+    grupo[nombre]=leer(mapa[nombre]);
+    capas[nombre]=imprimir(grupo[nombre]);
+  }
+  for(let i=0;i<820;i++)gotas.push({x:rand()*750-375,v:rand()*710,vida:2.5+rand()*2.78,
+    ch:sorteo(letras),color:sorteo(brillo),retardo:1.07+rand()*1.95});
+  ctx.translate(CX,CY);texto(ctx);
+  titulo(inicio);dimensionar();
+  window.addEventListener("resize",()=>{dimensionar();refrescar()});
+  reducir.addEventListener("change",refrescar);
+  btn.addEventListener("click",activar);caja.addEventListener("click",activar);
+  reloj=performance.now();refrescar();
+}
+const estrellas = [];
+function dimensionar() {
+  const d = Math.min(devicePixelRatio||1,2);
+  cielo.width = Math.round(cielo.clientWidth*d);
+  cielo.height = Math.round(cielo.clientHeight*d);
+  fondo.setTransform(d,0,0,d,0,0);
+  estrellas.length=0;
+  const w=cielo.clientWidth, h=cielo.clientHeight;
+  for(let i=0;i<Math.min(440,w*h/3400);i++) {
+    const x=rand()*w,y=rand()*h;
+    if(Math.abs(x-w/2)<Math.min(w*.43,h*.27) && Math.abs(y-h*.5)<h*.42)continue;
+    estrellas.push({x,y,z:rand(), color:sorteo(brillo), fase:rand()*TAU, letra:sorteo(".*+.:")});
+  }
+}
+function firmamento(t) {
+  fondo.clearRect(0,0,cielo.clientWidth,cielo.clientHeight);
+  fondo.font="12px monospace";
+  for(const e of estrellas){
+    fondo.fillStyle=e.color;
+    fondo.globalAlpha=(.16+e.z*.45)*(.72+.28*Math.sin(t*1.6+e.fase));
+    if(e.z>.82) fondo.fillText(e.letra,e.x,e.y);
+    else fondo.fillRect(e.x,e.y,.65+e.z*1.7,.65+e.z*1.7);
+  }
+}
+// Se guarda una copia de cada capa de texto para no recomponer miles de
+// glifos en cada fotograma. Ninguna capa contiene una foto.
+function leer(filas) {
+  const lista=[];
+  filas.forEach((fila,y)=>{
+    for(let i=0;i<fila.length;i+=2){
+      if(fila[i]===" ") continue;
+      lista.push({x:(i/2-65.5)*10,y:(y-38.5)*16, letra:fila[i+1],
+        color:"#"+mapa.colors[fila[i]], azar:rand()});
+    }
+  });
+  return lista;
+}
+function texto(c) {
+  c.font='bold 15px Menlo,Consolas,"Liberation Mono",monospace';
+  c.textAlign="center"; c.textBaseline="middle";
+}
+function imprimir(datos,ancho=1320,alto=1248){
+  const hoja=document.createElement("canvas");
+  hoja.width=ancho;hoja.height=alto;
+  const c=hoja.getContext("2d"); texto(c);
+  for(const g of datos){
+    c.fillStyle=g.color;
+    c.fillText(g.letra,ancho/2+g.x,alto/2+g.y);
+  }
+  // Halo de color creado con los mismos caracteres.
+  c.globalCompositeOperation="lighter";
+  c.filter="blur(8px)";
+  c.globalAlpha=.54;
+  c.drawImage(hoja,0,0);
+  return hoja;
+}
+function poner(hoja,x=0,y=0,op=1,sx=1,sy=sx,rot=0) {
+  if(op<=0)return;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(sx,sy);
+  ctx.globalAlpha*=clamp(op);
+  ctx.drawImage(hoja,-hoja.width/2,-hoja.height/2);
+  ctx.restore();
+}
+function simbolo(x,y,ch,color,op=1) {
+  if(op<=0)return;
+  ctx.globalAlpha=clamp(op);ctx.fillStyle=color;ctx.fillText(ch,x,y);
+}
+function destello(x,y,r,color,a) {
+  ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.globalAlpha=clamp(a);
+  ctx.shadowColor=color; ctx.shadowBlur=r*.8;ctx.beginPath();ctx.moveTo(0,-r);
+  for(let k=0;k<4;k++){ctx.quadraticCurveTo(0,0,r,0);ctx.rotate(TAU/4)}
+  ctx.fill();ctx.restore()
+}
+const luces=[[-583,-331,31],[-668,-103,12],[545,-450,17],[637,-240,36],
+  [522,352,21],[-548,385,20],[-272,574,11],[337,-546,12],[-458,-480,12],[632,145,10]];
+function decoracion(t,alfa) {
+  for(let i=0;i<luces.length;i++){
+    const [x,y,r]=luces[i], s=.72+.28*Math.sin(2.54*t+i*9);
+    destello(x,y+7*Math.sin(t+i),r*s,brillo[i%6],alfa*s);
+  }
+}
+function sombra(t){
+  ctx.save();ctx.translate(0,600);ctx.scale(1,.14);
+  const luz=ctx.createRadialGradient(0,0,0,0,0,485);
+  luz.addColorStop(0,"#ff438741");luz.addColorStop(1,"#ff438700");
+  ctx.fillStyle=luz;ctx.globalAlpha=.8+.15*Math.sin(2*t);
+  ctx.fillRect(-485,-485,970,970);ctx.restore();
+}
+const grupo={},capas={},gotas=[];
+// Cada línea alterna un código de color y un carácter ASCII visible.
+// Dos espacios representan una celda vacía.
+const mapa = {
+  "width": 132,
+  "height": 78,
+  "colors": {
+    "a": "7f4152",
+    "b": "bc6650",
+    "c": "df865f",
+    "d": "f79f69",
+    "e": "ffb57d",
+    "f": "ffca90",
+    "g": "ffe1b2",
+    "h": "ffeecf",
+    "i": "62447c",
+    "j": "8966af",
+    "k": "aa8cda",
+    "l": "bea8ef",
+    "m": "d5c6ff",
+    "n": "eae1ff",
+    "o": "fff6fa",
+    "p": "ffffff",
+    "q": "752152",
+    "r": "aa2858",
+    "s": "dc3461",
+    "t": "f94975",
+    "u": "ff6885",
+    "v": "ff829b",
+    "w": "ffa4bb",
+    "x": "ffd2d5",
+    "y": "fb5477",
+    "z": "fff2d4",
+    "A": "ff8e4a",
+    "B": "ffcc7e",
+    "C": "fc6b87",
+    "D": "f96559",
+    "E": "ffb5cf",
+    "F": "ffe5ee",
+    "G": "ffa1ca",
+    "H": "85457a",
+    "I": "c05e9d",
+    "J": "f382c5",
+    "K": "feabdf",
+    "L": "ffdcf2",
+    "M": "ff6aa3",
+    "N": "fffaf5",
+    "O": "ff527f",
+    "P": "d2246a",
+    "Q": "ff7caa",
+    "R": "ff2f62",
+    "S": "f0275b"
+  },
+  "base": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                                    P=q*qoq+                                                                                                                                                                                q*q+q*q=",
+    "                                    s+rorxr+rxroroq*q+                                                                                                                                                            q*qxq+qoqxq*qxq*q=",
+    "                                    txPoPoP*P*r=r*r+rxr+ror*rx                                                                                                                                            q*q=qxqxqxq*q+qoqoqxq*q+r+",
+    "                                    t+sxsxP=P=P+P+PxP=P=PxP+P*P=P*r:r:                                                                                                                            r:r:qoq+qxqoqxqxq*q+q=qxqoq=q+qor+",
+    "                                    tot+s*s*sos*sxs+sos*s=s*s*sxPxr:r:i=ixi=ixjo                                                                                                        i*i*ixixi*r:r:q*qoq+qxq=q+q+q=qoq+qoq=r=r=Px",
+    "                                    uotxtot*txt=txt=tot*t+tos+sos*r:r:ixixi*jxk*k*joi+io                                                                                        ixioi+i+i+i+i=ixi*r:r:qxr=r+ror*rxr*roror+r=r+r+rxso",
+    "                                    uXt=t=tot+t*tot=txt=t=totxt*tor:r:i=i=jxk=lolxk*joixi*ioi=ixi+                                                                    i+ixi=ioi*ioi+i=j*j=i+i+i*i+r:r:r=r=ror*r+ror=r*PxP*PxPoP*P=so",
+    "                                    vOuou*uou+uxu*t+t+t=tot=t=tot+r:r:ioi=j=lxmom+l*k+ixixioi=ixi+r:r:P=P*                                                    qxq=r:r:i=i+ixi+ixioi*jxk+k*j*ixixi=r:r:P=P*PoP+P=PoP=P*PoPoPxP=P=soS=",
+    "                                    v#u%u%uXuou*u+u+uou+u=u*u+uouor:r:ioj+k+mxmom=m=k+jxi+i+i=ixixr:r:sxsxs=s*PoP=                                    q*q*q+q+qoqor:r:i*i+ixixixixj+k+lxl*k=jxi+i*r:r:PoPxsxsxsosos=sosxs+s+s=s+sxt+",
+    "                                    v#u#uou*u*uou%uouXu#u*uXuououOr:r:i+jxl+mxn%nxnxl=kojxioi+ioi*r:r:txt+txs*s+sxsxPoP=P=r+                q=q=q=q*qoq*qxror*roror:r:i=i*i+i=i*iokxl*mxm*l+k+ioi+r:r:sos*s*s=s*sos+sxs=S*SoS+Sosot=",
+    "                                    vOuOuouou#v#vXvOv%v%v#vovOvOuor:r:j*k=m=nxnonOnOmxl*k*j*j*j*j*r:r:txtxt+txt=tosos*sxsxPoPxP*r+sxqxq+q=q+q=q*q+qxr=r+rxroroPoPor:r:i*i*i*ixi*j*l=monxn#mokoj+ior:r:S=S*S=S*S*S+S*S*SxS+SxSoS+s=tx",
+    "                                    v#u*u#uOuXuXvOvOvov*vXvovXv*v#r:r:k+lxn#noo@o@nOnOm*l=kok+kxkxr:r:u+u*t=t=tot*t=t*t+sosxsoP*Pxt=rxqoq=q=q=r+r=rxrorxP+PxPxP*Pxr:r:j+jojxj*j*k=lxnonxnon%lok*i=r:r:S+S+S=S*S+SxS*S+S=SxS=S+s=sxto",
+    "                                    v#u%uXu*uOu*v#v*vOvovov%vOv*v*r:r:k*m=nxo#p&p%o@n#n%m=l*l*l*l*r:r:u*u+uxuxuotxt*t=t=totot=s+s+torxqxqorxror=r+PoPoPxP*Posos+s=r:r:j=j=jxj=k=l+m=n%nxn#nxm+k*j=r:r:tot=S*SxSxS+S*S*S*S+Sxsososxt+",
+    "                                    vOuou*uOuXu#u%v*vXv%vOvovXv%v#r:r:k+m+n#o%p#p&p#o%n#m*m*m=mxm=r:r:u#uOu#uXuou=u+u*t*tot=txt*t+t=Porxr=rxPoP*P=P+s*s*sxsxsoSxSor:r:k*kokok*lxm=n#noo#oOnxm=k+j=r:r:toSxSoS=S=SoSxS+SxS+s+s+s=s+t+",
+    "                                    vXuOuOuou#uXu*u%v*v%v*vXv%vOvXr:r:k*m+noo@p@p%p%oOnOn%mxnonon%r:r:vov*vXvOu#u%uOuxu=u*u+t+tot=u*s*r=P+P*PoPxs+s*s+s=SxS+SxSoS+r:r:l=l*l*l+l+monxn%oxo%nOmok=j*r:r:SoSoS=S+S+SoS*SxSos*sxs+s=s+S+",
+    "                                    vouou*uou*u*uOu%vovOvovXvovov%r:r:komonxo&p@p@p#o#nOnxm+nxn#n#r:r:v#v%vXvov*v#v#uOu#uXu=uxuxtou#soPxP=s+s=s+soS*S=S=S+S=t+t*tXr:r:l*l*lxlol=mxn#noooo%n%mokojor:r:SoSoS+S+SoS*SoS+S+s*s=sosxsoS=",
+    "                                    v*uOu%u*u#uou%u*uOw+vOvXvXv#v*r:r:k=m+noo#p%p@p&o%n%n#mxn*nOnor:r:v*vOvov%v%v%v#vOvOvXuouXu%uov%S*s*sos*SxSoSxS=Sxtxt*tXtXtouXr:r:lxlolxlolom=nxnooOo%nOm*k+jxr:r:SoS*S+S+S+w+SxSosososos*s=s+So",
+    "                                    v#u+uOuouOuXu*u*w+F@w+v#v%v*v#r:r:k=mon#o%p&p%p%o%nonxm*nxn#n#r:r:vXv*vOv#v%vXvovOvXv#v#v%u*u%v%t=s*S+SxSoz+z+t=totot#t*t%tot*r:r:l*lxl+lol=m=n%nxoxo%nxm*k=j+r:r:S=SoSxSxw+F@w+sosos+s+sxs*sxS*",
+    "                                    vOuxu*u#uouou#u#u*w+v#vOv#v#vOr:r:kxm+noo&p#p@p%o#n#n%m+n+nOnxr:r:vXvOv%vovov#v*v%v#vXv#v*v%v#vOt*S+Sxt*t*toz+z+t%t*tot%tOtotOr:r:l=lxl*lol*mononOoOoonxmxk=j+r:r:SoS*S=SoS*w+Sososos=sos*s=s=S*",
+    "                                    vouou*u%u%u#uouOuou%uov%vOv%vOr:r:kxmxn%o@p@p@p%o#nOnomon=nxnxr:r:v*vOvOv*v%vXv#vovOv%vOvovXv*vOu%tot*txt+t=tXz+z+z+tOtXt%tOtor:r:l=l+l=l+lom*n#nOoooxn#mokoj=r:r:S=S+S*SoS+Sxsososxsxs*sxs+s+S=",
+    "                                    v*u+u=u*uXuOuXu%u#uOuOvov*v#v*r:r:k=m+nOo#p#p@p&o%non%mon=nxnor:r:vovOvovov%v*vovovovXv#vov%v%vOu%txt=totxt=txtXtoz+z+tOt%tOtOr:r:lxl+lxl+l+m*n%noo%oxn#m*k+j=r:r:S+S=SoS=S+S=sos=sosxs=sos*soS*",
+    "                                    v*uxu+uxu=uouXu#u#uOuXuov*v#v*r:r:kom+nxo@p%p@p@oxnon%monxnxnOr:r:v*v*vOvOvXv#vOv*v#v%v%vOv*vXv#uOS=t=txtxt+totot*tOtXz+z+t%t%r:r:l=l*lxl*lxmxnOn%o%o#n%m*koj=r:r:S*S*SxSxSxsxs=sos+sxsxsosxsoSo",
+    "                                    vou+u=uxuou+uouOuouXuXu#u*v#v*r:r:kxm=noo&p%p&p&oonOnom*nxn%nOr:r:vOvOw+vOv%vOvOvXv*v#v%v*vOvov%uXSoSotxtot=tot=txt=t%t*z+z+z+r:r:lol*l=lolom*non#o#o#nxmokojor:r:S=SxSoS=s*s=sos=sos=s=sxs+sxSx",
+    "                                    v*uou*u+uxu*u%u#uouOuOuOu*vXvor:r:k=m=n#o#p&p#p&oonxnxm=nxnonxr:r:v#w+F@w+v#vov%vOv#vOvov%v*v*v#u#SxS=S+txtotxt+totxz#z#z#w+z+z+z#z#z#l+l+lom*non#o%oon#mxk+jor:r:S*S+S=S=sxsxsxsxs+sxs*s=s*s=S*",
+    "                                    v*u+uxuxu=uouou#uXu%uXuou%u#vor:r:k=mon%o%p&p%p%oOn%n%m=nxnonxr:r:vXv%w+v#v%v#vXv*v%v*vXv*vOvOvOuoSoS*SxS*tot+t*t=z#w@w@v@z#z#z#v@v@v@z#l=lxm=nxnxoOoOn%mxk*j*r:r:SoSxS*sosos=sosos=s+s=sos*P+S+",
+    "                                    v#u=u=u=uxuxu+u+u*uOu#uXu#u%vOr:r:kom+nOo@p#p@p#o#nOnOm*n+non#r:r:vov*vXvov#v#v*vOv%vOvOv%vov#vot%SxSoS*SxS*t=toz#w@x@x@v@v@v@v@v@v@v@u@z#l=m=nonOooo#nOmxk=j+r:r:SxS*Sos=s+s+s+s=s+sxs*sxPxPoS+",
+    "                                    uXw+w+u*u=u*uou=u#u*u*uouououXr:r:kom*n#o#p%p@p@oon%nxm+n=nxnor:r:v%vXv*vovOvOv#vOv#vXv*vovOv#w+w+S=S*S=S*S=Sxt+z#w@x@v@v@v@v@v@u@u@u@u@z#lxm=nonOo#o#nxm+k+j=r:r:S*Sxsosxs=s+s=s*s=s+s=Pxw+w+S*",
+    "                                    uXu*F@w+u+uououxuou#uXu%uouXu#r:r:kom=n%o#p%p#p@oon%nxm=nxnonor:r:vov#vXvov*v%vXvOv*vXvovXv*vXv%t%SxSxS+SoSoSxS*z#v@v@v@v@v@u@u@u@u@u@y@z#lom=nxn#o%oOn#mxk=j*r:r:S=s*s=s*sososxsxs*s+s*w+F@P=So",
+    "                                    uOu+w+uxu+u+u=u=u*uxu%u%u#u%uOr:r:kxmon#o@p&p%p&oonOnom+n+nOnor:r:v#vXv#v*v%vOvXv*vovOvOv%v%vov*tXS*S+S*S*S+S*S=S*z#v@v@u@u@u@u@u@u@y@z#l=lom*nOn#oxoOnOm=kxj+r:r:S=sos*s=s*sos+s+s=sxPoP*w+P+Sx",
+    "                                    uXtou*uouxu+u*u=u+uou#uOuXu*u#r:r:k*m=n#o#p#p@p@o#n#nxm+n*nonxr:r:vXvOv#vOvovOv*vXvXvOvOv%v#vOvot*S+S=S=SxS*SoSoS=S+z#u@u@u@u@u@u@y@z#l=l*l*mxnxnoo%oxnOm+k+jor:r:s+sxs+sxs*s+s+s+s*P+PxP+P=Pxsx",
+    "                                    uOt+touou=uou+uxu=u*uou%u#uXuOr:r:k=monOo%p%p@p@oon%n#m=n=n#nor:r:v*vXvOv*vOv%vovov#v%v*v%vov%v%t%S=S+SoS*SoS+S=S=S*S=z#u@u@u@u@y@z#lolol=lxmononxoooOn#m=k=jor:r:s+s*s*sxsosxsxsos*PxPxPoP=Pxs+",
+    "                                    u*t=t+t*u*u+uxuxuxu*u+u#uXuou#r:r:k*monOo%p@p@p@oon#nOm=nxn%nOr:r:vOv*v#v%vXvOvXv*v#v*vXvovXvXvXtOSxSxSoSoSoSoS=S*S+SoS=z#u@u@y@z#l*lol+l*lomon#n%oxoon%mxk=jxr:r:sxs*s=sxs=sxsos=P*P*P*PoPoPxs*",
+    "                                    uXtxtxt=uxuxuxu+u=u*u=uxu*u%u%r:r:k=mxn#o%p@p%p%oonxnOmon=nOnxr:r:v%v%vXvOv*v%vovovovOv#vovOu*vXtOS+S+S*S+S*S+SoSxSxS*SxSoz#y@z#r:l*l+lol=lom*n#nOoxoxn%mokxj*r:r:sxs=s+s=s*sos=P+P+P=PxPoP=P=s+",
+    "                                    uXt*t=t+t=u+u=u*u=u*u*u+u+u*uOr:r:k*m*nOo%p%p&p%oOn#nOm*n=n%nxr:r:vOv*vov#v*v#vovXv#v%vOv#uXuXv#txSoSoSoS=SoS=SxS+S+S*SxSxS+z#r:r:lol+l+l+lxm*n%nOoxoxn#m+kxj*r:r:s=s=s+s+s+sos+P*P*P*PoPxP*P+s=",
+    "                                    uXt+t*txt=txu=u*uxu=uou+u+uou*r:r:kxm=nOo@p@p%p#o#n%n#m=n=n%n%r:r:v#vXvovov*v*v%v*vovov#v#uXuXvOt+S*SoSoSoSxS*S=S*SxSxSoS*SxS*r:r:lol*l=l=lxm+n%n%o#o#nom*k+j=r:r:s*s=sxsxs*s=P*PxP+P+P+PxPxPxs*",
+    "                                    u#t*totxtxtxt=uou=uxu=u+uxu=u*r:r:k+mxnOo&p@p@p%oxn%nOm*n=n%nxr:r:v*vXv#vXv%v*v*w+w+v%vOu%uXu*v#txs+SoS=S=S=w+w+SoS=S*S*S+S*S=r:r:l*l*l*lolxm=nxn%o#oxn%mok*j*r:r:sxs+s+s=s*PxPxPxP=P=PoPxPoP*sx",
+    "                                    u*t+t+t*txt=txuxu=u*uououxu*u#r:r:komxnOo#p#p@p#o#n#n#m=n+nOn%r:r:v*vOv*vOv*vOv#v*F@w+uou*uXuOvOt=sxS+S+S*w+F@SoSxS+S=S*SoS=S*r:r:l=lxl+l+lom=nxn%oooxn#m+k*j*r:r:s=s*s*s+s=PxP=P=PoPxP*P=PoPxsx",
+    "                                    PxPoP=t+txt+tot*u*u=u*u=u*u=uor:r:k+monOo@p@p#p%oOnxn#m*n=n#nor:r:v#vOvOvXvOvovOv%w+uOuOu#u*uOvXt=sxsoSoSoS=w+S*S+S=S*S*SoSxSxr:r:lxlxlxl*lxmon%nOoOoOn#m=k*jxr:r:sos*sosoP*PoP=P*P+P=PxP+PoP+Px",
+    "                                        P=PxPoP=Pxt=touxu=uxuououor:r:k*mon%o&p@p%p@oOnonxm*nxnOnxr:r:v#v*vOv#vovXvov*uXu#uou*uXuXvXt+s*s*s*SoSoSoS=SoSxSoSxSxS*Sor:r:l=l+lolol=monxn%oooOn#m=k+j=r:r:sos*sxsoP+P+PoPoP=P=P*PxP*",
+    "                                                  P*P*PoP=u+u+u*u*r:r:kom*n#o@p#p&p#o%n#nOm=non%nOr:r:v#vXvOv*v#vOv%u*uOu#uOuou#u%vOtososxs=s*S+SoSoSoS=S=S=SxS*S=r:r:l*l+l*l+lxmxnxnOo#oxn#m=kxjor:r:sos*s=PoP*P+PxP=",
+    "                                                          P*P*P*Por:r:k+m+noo@p@p@p&oonxnomonon#n%r:r:vOv%vOvOv%u*u#u*u#uXuXuOuXuXv%S=s=s=sos=sxSoS=S*S=SxS*S+SoS+r:r:lol+l+lxl*m=n#n#oxo%nxm=k*jxr:r:P=P=PxPx",
+    "                                                                  r:r:komxnxo@p#p@p&o%n#n#monon%nor:r:vOv*v#v%u%u%u*uouXu%u*u#u#u*v#Sos=sxs=s+sxsoS*S*S=S=S+S+SxS=r:r:l+l+lololxm=nonxo#o#nomokxjor:r:",
+    "                                                                            o%p&p%p@o#nxnxmxnxnxnxr:r:vOv%u#uOu#uOuOuou*uOuouXuOu%v%S*s=s+sosxs+s*soS=SxS*SoS+S*S=r:r:lolololol*monOn%oxoxn%",
+    "                                                                                    o#nOnom+nxn%n%r:r:u*uOu*uXuXu%u%u*u%u*uOuXu*u*vXSxsos+sxs=s=sxsos=S*SoSoS=SoS*r:r:lxl+lol=lom*nO",
+    "                                                                                            n*n#nxr:r:u#uOuXu*u%u#uOu%u#u*uouou*uxv*S=s=s+s*s+s+s=s=sosos=S*S*SxSor:r:l=lolo",
+    "                                                                                                      P=P*P=P+P+uou%uou%u%u#u#uou+vOSos*s+s=sos*sxs=s=soP=P*PoPoP*",
+    "                                                                                                              P=P=P=P+Pou#u%u*u=uxvoS=s*sosxs*s*PoPxP=P*P*",
+    "                                                                                                                      P+PxPxP*P*u=v#SxsxP+P=P=PxPo",
+    "                                                                                                                                P=PxP*Px",
+    "",
+    ""
+  ],
+  "cap": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                                                                                                                                v#v*v#vo",
+    "                                                                                                                      v#v%v*v%v*v%vovov#v*v*vovov%",
+    "                                                                                                              v%v*v*v%v#v*vov%v#v%vov*vov%v%v*v*v#v#v#v%v#",
+    "                                                                                                    v*v#v%v*v*v%v%v#v%v%vovovovov*v*v*v%v*v#v#v*vov%v*v#v%v%v*v#v%v%",
+    "                                                                                            n%p%p#v#v#v*v%v*v#v#v*v*v*v#v#vovov#vovov#v*v#v*v#v*vov%v*vovov#v*v%v%v*v#p#p@nx",
+    "                                                                                  nOnon#mxm*m*mon*nonOp@p@v*v%v#v%vov#v*v*vovovov#vov#v%v%vov%v#v%vov*vov#v%vop#p#n%nxn+m+m=m+m*non%n%",
+    "                                                                          o#p@p%p&p&o%o@n#nonOnom=m*mom*mxn%n%nOp#p#v%v*v#v%v%v%v%v*vovov*vov*vov*v*p&p@n#nonom*mxm+m=m=nonxn#noo@o@p%p%p&p%o@",
+    "                                                                v%p#p@p@lom=n*n%nxo%p%p#p@p#p@o@oon#nxn%nxm*m*mxm+nxn#nop@p%v*v%vovov%v*vov*p%p#nOn#n+mxm*m+mxnononon%ooo@p%p@p#p@p@o&nOn%n*mxl*p%p@p&v#",
+    "                                                        v#v%vov*v#v*v#v%vov*p@p@k+lom=n%nxoOo%p@p@p#p&p&o@nOnOn%nomxmom=m=mxn#nOnOp@p%nOn#nOm+mom=m=m=n#n%nOnxo@p%p&p#p@p@o%o%nOnOm+l*kxp%p#v%vov%v%v#v*v%v*v%v#",
+    "                                              v#v*v%v*v#v*v%v#vov*v*v*v%v#v*vov#v*v*p@p&p&lomxm*nOnOo%p%p@p%p@p#o%oOnonop%p#p@l=l=m=m*l=lxp%p#p#nxnxooo&p%p&p@p%p@o#n%nOm+mxl+p%p&p@vovov*v%v#vovov%vov%v*v*v*v#v#v#v*vov*",
+    "                                      v%v*v*v#v%v*v*v#v#v%v%vov#v%v%v#v#v#vov#v*v%v#v*v%vov%vop&p@kxl=mxnxnooxo#p&p@k+l=m+n%n#oxo@p%p%o&oxn#nOmxl=kop&p@o@o#nxnom+l*k*p%p#v*v*vov#v%v*v%v#v%v#v%v#vov*v#v#v#vovovov#v#v#v%vov*v#v%",
+    "                            vov*v%v*vov%v*v*v#vov*vov%vov*v#v%v#v*v*vov#v%vovovov*vov%v%v*v*vov%v%v%v%p#p@p&lolxm=n%nxo#p#p%p&p#p@o@o#p#p&p%p%p#o&n#n#m*l*l*p@p@p#v%v%v%v*v*v#v#v%v%v*vov%v%v%v#v%vov%v*vovov%v*v#v*vovov%v*v%v*v#v#vov%v#v%",
+    "                            x@x@x@x@x@v#v*v#v%v%v*v*v%v*v%vovovovov*v%v%v#vov*v%v#v#v*vov*v%v*p&p#k+lom=nOnoo%o#p%p%p#p@p@o#nxnonon%n#nxn#nOo&p%p%p%p#p@o%o%n#n#m+lok=p@p%vovov*v*vov%v*v*v#v*v*v#v*v#v*v%v%v%v*v*v#v%v#vov#v*v%v%w#w#w#w#w#",
+    "                            v&v%v%v&v#x@x@x@x@v%v*v*v%v%v*v%vov#vov*v%v%v%v*v*v%vov%p#p@p#l+m=m=non#o@p#p@p%p&p%o#oOn#nxn#n#m=m*mxm*m*mom+m+n#nOnonooxo#p%p&p@p#p#o@non#m*mxl+p#p@p%v%v%v%v%vovov#v*v#vovov*v*vovov*v*v*v%w#w#w#w#t#t#tOt%t*",
+    "                            v&vOv#vOv%v%v%vOvOx@x@x@x@x@vov*vovov#v*vov*v#v#p@p@kxl=monOn%oOo@p&p%p@p#p&o@n%n#non#m+momxmxmxnOnOnOp&p#nxn#n#m=m+mom*m+n#nxnonoo@p#p@p&p&p&o#o%n#nxm+l*k*p&p@v%v*v*v*v#v#v*v%v#v*w#w#w#w#w#t&t#t*t&t#t*tOt%t&",
+    "                            v&v#vOv#v*v*v&v#v#vOvOv&vOv#x@x@x@x@vop%p@p&lomxnonOnOo&p&p%p#p&p%o@o#nonOnOnxmxmxm*m+n*n%nop@p@vov*vovov%v*v*vop@p@n#non*m*m=m+monOn%nOnxo#o@p@p%p&p&p@o#nOnonxm=l=p@p@p%v*w#w#w#w#t&t#t%t*tOtOt#t%t*t%t&t&t*t#",
+    "                            s*v#v*v&v&v#v#v#vOvOv%v*vOv#v*vOv&v*p&lxm+n#p%o&p@p@p@p&o&o&n#nononxmxm+mom*m=n%n%n#p%p@v*v*vov#v%v#v#v%vov%v%v*v#v#v%v*p@p@n%nonomom*m*momxnOnOn#noo%o#p&p@p@p%o@nxnOl*k+p&t&t&t%t&tOtOtOt*t%tOt#tOt%t&t#t#t#r+",
+    "                            s*s*s*s*s*v&v#v%v*v%v*v#v#v%v%v%v&vOp%l=m*n%p#p@p@p@o#nxnxnOmxm=m+mon+nonxp&p%v*vov*v*v#v#vov%v#v*v#vov*v%vov*v*v%v*v#v%v%v*vovovop@p@nOnxn=m+m=mxm*n#nOnxnooxo@o#nOn#lxkxp%t%t#tOtOtOt*tOt*t%t#tOt&t%r+r+r+r+r+",
+    "                                      s*s*s*s*s*v&v%vOv#v&v#v*v&p&lxmon%p&p@p%p@o@nonOnOnxn%n#p@p&v%v#v#v*v%v#v#v#v#v#v%v*vov*vov%vov*v%v#v*v*v*vov%v*v#vov*v#vov%vov#p@p#nOm*l=lom*n%nOo%o@o&nxnOl+k+p@t#t*tOtOtOt&t&t#r+r+r+r+r+",
+    "                                              s*s*s*s*s*v*v%vOv%p@l=monOp&p@p%p@o&nOnonOn%non%p#x@x@vov#v%v#v#v%v#v%v#vov#v*v*vov#v%v#v*v*v*vov*v#v*v#v%vov*v%v#v%v#w#w#p#mxm+l*l+m=n%nOo#o@o@nOnxlxkxp&t%t%t*t#r+r+r+r+r+",
+    "                                                        s*s*s*s*p%l+m*n%p@p&p#p&o@n#n#nOn#n%nop&vOv&x@x@x@x@x@v#v#vovov#v*vov*v#v*v%v%vovov%vov#vovov#v%vow#w#w#w#w#t&t#p&momol*lxmxnonOoOo#o&nOnxlxk*p@r+r+r+r+",
+    "                                                                p@l*mon#p%p#p#p@o#n#nOnxn%n#nOp&v#vOv*vOvOv*v*x@x@x@x@v#v*v#vov*v*v%v*vovov#vovov#w#w#w#w#t*t%t%t%tOt%tOp@mxm=lxl+m+non%o#o%o&nxnxlok=p&",
+    "                                                                          p#p%p%o%n#n#nxn#n%nop%vOv%vOvOv*v#v%v*v&v#vOx@x@x@x@x@v#vovov#w#w#w#w#w#tOt&t*tOt*t*t#t&tOtOtOp%m=m*l=l=monon%oxo&o&",
+    "                                                                                  non%nOnon#nxp#v&v%v#v#v%vOvOv*v*v#v&v*v*v&vOv*x@x@w#w#tOt*t*tOt#t&t&t#tOt&t%t&tOtOt&t*p#m*m=lxl+m+nx",
+    "                                                                                            n#p&s*s*s*v&v%vOv*v%v%vOv*vOv#vOvOv&v*v&t%t%t%t#t&t#t*t&t*t%tOt*t&tOt&r+r+r+p@mo",
+    "                                                                                                    s*s*s*s*s*s*v&v*vOv*v&v%v&vOv*v%t%t*t*t*tOt%tOt&t%t#r+r+r+r+r+r+",
+    "                                                                                                              s*s*s*s*s*vOv&v&v&v&v*t%t#t#t*t%t%r+r+r+r+r+",
+    "                                                                                                                      s*s*s*s*s*s*vOt%r+r+r+r+r+r+",
+    "                                                                                                                                s*s*r+r+",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "bowL": [
+    "",
+    "",
+    "",
+    "                                                                      oOo@o%o%o@o@L%LO",
+    "                                                                  oOpOpOp@o%m@m%L@L+L%L%L+L+",
+    "                                                              p#p@p@p@p@p#p#p%p#mOL+K*K+K%L%L+L%",
+    "                                                          L+L%L+LxL+LxL%mOo@p@p@p@o@mOLxK%K*K+K*L*Lx",
+    "                                                      L*L%L+o%KoK*  L%LxL+L+L*L*o%oOoOoOL%K+K+KoKoKoL%",
+    "                                                      L*L+o#L#K*Kx          L+L%L%K+m@o@o#m@L*K*K%KoKxLoL%",
+    "                                                    L%L+Lxo#KxK%K*              LoL+LoL+m#oOm#m@K%K*KoKoL*Lx",
+    "                                                    L*L%m%o#KoK+K*                  LxLoK+L%m@o@m@K*K%K%K*K%L+",
+    "                                                    L*Lxm@o%K*K%K+                    L+L*LxKom@o%m@L*KoKoK%KxLxL+",
+    "                                                    LxL*L+oOLxKoK%Lx                      L+L*K+L+o%m%LoK*KoK%K+LoL+",
+    "                                                      L+KxKoI+H*I+                          L*LoJoK+m@o#L%K+K*K%K+LxL%",
+    "                                                        I%KxI%I*Lo                              L+JxKxm#o@L@K*KxK*KoL*Lo",
+    "                                                        LoKoJxIxL*L%                              L*L*K*mOo@m%KoK%K%K%LxL*",
+    "                                                          L%K*I%JxL*                                L%L%Kom@o#mOK+KxKxK+Lo",
+    "                                                            K*KoI+LxL%                                L+L%Kxm#o%L#K*KoKxK*L*",
+    "                                                            L*L%K*J+L+Lo                                L%LoK+m#o@L%K*K%KxKoL*",
+    "                                                              L%K*K+K*L*L%                                LoL%Kxm%o%L%KoK+K+LxLx",
+    "                                                                LxL%L@K*K+L*Lo                              LxL%K*m@o@L@K*K*KoKx",
+    "                                                                    L%m#m@KxLxLxLoL%                      L+LxLxLoK+m@m@L%K%K+KxI%L+",
+    "                                                                      L*Lxm@m#K*K%LxL%LoLoL%LxL+LoL%L%L%LxL+I%LoL+J%Lxo#m@LxK+H+HxH*",
+    "                                                                            L%K%mOL+KxJoI%I*HoH%HoHxHoH*H+HoHxIoI*LxJ*mOo#mOLoI%I%Hx",
+    "                                                                                L%L%H%JoK*KxKoK+K+K*K+KxK+K%K*JxK%K%L%K%mOo%K%K*K+K*",
+    "                                                                                          L%L%L+L+i*LxH*i%IoHxJ+HoKxJ*L%KoK*J+J+K%K%",
+    "                                                                                                            L*LoL+LxL%L+L%L*L*L+LoHx",
+    "                                                                                                            L+LoLxL*K%m@LxKxL+L+LxL*",
+    "                                                                                                    m#L#L@L@LxK+Lxm%L%K*L+",
+    "                                                                                      pOp@p@o%m@o@L#L@L#oOo%m#K*K%Lx",
+    "                                                                        LxL*Loo#p@p@oOm@L+m@m@LOL@L#",
+    "                                                                  L%LxK%L%o@o%m#L+K+K*K*L+LoL%L@",
+    "                                                            L*L%JxKxLOm#o#m@L*KxKxK*K%LxLoL+",
+    "                                                          LxL%K%Lxm@o%mOL+K%KxK+K+K%L*Lo",
+    "                                                          LxKxL%m#mOmOKxK*KoKoK%K%L*L+",
+    "                                                                m@m@L%K*KxK+K*K*L*Lo",
+    "                                                                      KoK*KxK%L*",
+    "                                                                              L+",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "bowR": [
+    "",
+    "",
+    "",
+    "                                                                                                                                                                                  LOL@o@o@o@o%o@o@",
+    "                                                                                                                                                                            LoL*LoLxLxL@m#m@o#pOp#p@o@",
+    "                                                                                                                                                                        L+L*L*KxK*KxL+m#p#p%p%p%pOp@pOp#p@",
+    "                                                                                                                                                                    L%L*KxK+KoK*L%mOoOp@p@p@o@m@L*L*LoL%LxL+L*",
+    "                                                                                                                                                                  L*KxKoK*KoK+L%o%o@o@o#L+LoL*LxL%Lx  KoK*o@L%LxL*",
+    "                                                                                                                                                              LoL+K+K%K+KoL+m@o@o#m@KxLoL%L*          K+KoL@o%LoLx",
+    "                                                                                                                                                            L+L*K+K+KoKom@m@o#m#L*L+LxL%              K+K*K+o@LxLoLx",
+    "                                                                                                                                                          LoK%K+K*K%K%mOo%m#L%K%L*L+                  K*KoKoo@m%LoLo",
+    "                                                                                                                                                      L%LoK%K*K%KoL*m%o%mOK*LxL*Lx                    KoK%Koo%m#L*Lx",
+    "                                                                                                                                                    LoL%K*KxK%K+L*m@o@L*K*LxLx                        KoKoLoo%L%L*L%",
+    "                                                                                                                                                  L%L+KxK+KxK*L@o%m@K*J+L*L*                          I*H+IoK%K+  L%",
+    "                                                                                                                                                LxL*KoK+K+K+L@o@m@K*JxLx                              LoIxI%K+Io",
+    "                                                                                                                                              L%LoK+K%KxKxmOoOmOKxLxLo                              LoL*I%JxK+L+",
+    "                                                                                                                                              LoKoKxK+Kom@o#m@K%LxL%                                L+J%I*KoL+",
+    "                                                                                                                                            LoK*KoK%KoL@o@mOK%L+L+                                LxL+IxK%K%",
+    "                                                                                                                                          L+KxKoKxK%L@o#m%KoLxL+                                L%LoJxK%LxL%",
+    "                                                                                                                                        L*L+KxK+K*L%o#m#KxLxL+                                LoLxK+KoK%Lx",
+    "                                                                                                                                        KoK*K+K*L%o@m#K+L%L+                              L*LoKoK%L#LxL+",
+    "                                                                                                                                      IoL+K*K%Lxm@m#K+LoL+LoL*                      LoLoL*L+K*mOm#L%",
+    "                                                                                                                                      H%H*KoL%m#oOL*J+L*LxIxL%LxLxLxLoL%L*L+L*L*LoLoL%K*Kxm@m@L*Lx",
+    "                                                                                                                                      IxIxL%m#oOmOJ%LoI+I*H*H+H%HxHxH%H+H+H+I*I%J+K+Lxm#KxLo",
+    "                                                                                                                                      K+K%Koo@mOKxL+K+K*J+K+K*KxK+KoK+KoK%KxK%K*JxH%LoL+",
+    "                                                                                                                                      K+J+JoLxKoLoJxKxHoJxH+I%i+H+L*i%L%LxLoL+",
+    "                                                                                                                                      LoL%LoLxLoL*L%L*L+L+Lo",
+    "                                                                                                                                      L%L%L+KoL%mOK*L+L+L%Lx",
+    "                                                                                                                                              LoKoLOm@LoK%L+L@LOLOm@",
+    "                                                                                                                                                    L*KxK+m#oOo@L#L@L%oOm@o%p%pOp%",
+    "                                                                                                                                                                    L@L@L#m#m@Lom@o%p%p@o@L%L+L%",
+    "                                                                                                                                                                        L@L*L%L*K+KxKoL%m@o#o#LxK*L+Lo",
+    "                                                                                                                                                                            L*LxL*K*KoK+K+L*m#o#m@L#KxJxL%Lx",
+    "                                                                                                                                                                                LoL%KxKoKxK+K*Lom@o@m@LoK+L*L*",
+    "                                                                                                                                                                                  LoL+K%K+KoK*KxK+m@m@m%LOK+L*L+",
+    "                                                                                                                                                                                    L%L+K*K*K*K*KoK%m#m@",
+    "                                                                                                                                                                                        LoK%KoKoK+",
+    "                                                                                                                                                                                          L*",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "knot": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                                                                                                                            pop%p#p@p#p%popop@",
+    "                                                                                                                      L%L@p#p%pop#p%p%popop%p#p@LoL#",
+    "                                                                                                                      LoLoLopopop#p#p@p#p%pop%L@LoL#",
+    "                                                                                                                    K%L%L@L%L#p@p#p%p%p%p@p%L%LoLoL@Ko",
+    "                                                                                                                    K%L#LoL#LoL%p%p#pop@p#L%LoLoL@LoKo",
+    "                                                                                                                    K%K@LoL%L#L@L#L@L@L@L#L@LoL%L#K@K#",
+    "                                                                                                                    KoKoK@L%L%L%L@L#L@LoL@L#LoL@KoK%K@",
+    "                                                                                                                    JoK%KoKoKoK@L%L%L%LoL%K%KoK@K%KoJo",
+    "                                                                                                                      JoJoK#K#K@KoK#K#K%K%K@K#K%J#J@",
+    "                                                                                                                      I#J#JoK%KoK%KoKoK#K@K#K@J%J#I@",
+    "                                                                                                                            J%J%JoJoJoJ#J@J@J#",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "bears": [
+    "",
+    "",
+    "",
+    "                                                                                                                        D+D+D+B#      B#D+D+D+D+D+",
+    "                                                                                                                    D+D+B#h@B#A*D+D+D+D+B#B#B#h@B#D+B#",
+    "                                                                                                                  D+A*h@h@h@h@B#B#A*A*B#B#B#B#B#B#A*D+",
+    "                                                                                                                  D+B#h@h@B#B#B#B#B#B#B#B#B#B#B#B#B#D+",
+    "                                                                                                                  D+A*B#B#B#B#B#B#B#B#B#B#B#B#B#A*A*D+",
+    "                                                                                                                    D+A*B#B#B#B#B#B#B#B#B#B#A*A*A*D+h@",
+    "                                                                                                                      D+A*A*A*B#B#B#B#B#A*A*A*A*D+",
+    "                                                                                                                        D+D+A*A*A*A*A*A*A*A*D+D+                                                                            x@x@  x@x@",
+    "                                          x@x@  x@x@                                                                        B#D+D+A*A*A*D+D+                                                                              x@v#v#v#v#u%y*",
+    "                                        x@v#v#v#v#u%y*                                                                            h@D+B#                                                                                    u%v#v#u%y*",
+    "                                          u%v#v#u%y*                                                                                                                                                                          u%y*y*",
+    "                                            u%y*y*                                                                                                                                                                              y*",
+    "                                              y*                                                    d+d+d+d+d+d+d+e*                                  k+k+k+k+k+k+k+k+k+",
+    "                                                                                              g*a:a:c=eoe%g#fxfoe%e+a:a:d+                      k+i:i:k+o#o#o#o@oOook+k+i:k+                k+i:k+",
+    "                                                                      gxa:a:a:d+            d+a:b*c+d*exe*eoeoe@e#fxf#g*eod+                  k+k+ooo*o*o*ooo*o*o@o*ooook+i:k+            k+k+ooi:i:k+",
+    "                        d+a:a:g@d+                          d+a:a:e*a:a:eoe+a:a:a:a:a:a:a:a:a:a:a:b+cxdxe=d*a:a:d*eOe%fxgog@d+              k+n*o@o#oOook+k+k+n*oOo%o*nOk+k+i:i:i:i:i:i:i:i:i:k+oonoi:k+k+i:i:k+                      k+i:i:i:i:k+k+",
+    "                  f*a:a:e+foe#d:foa:a:d+          gxa:a:a:a:c*eOexe=eOeOd:d=b+c*d*e+g#g@foe*a:a:a:a:a:a:a:a:d*e+eOe=d*e*f#foc:f*          k+k+oOo*o*k+k+k+nxk+i:i:k+k+i:i:i:k+k+o#o%o*o@oOo%n+nOnooOo*oOo#n+k+i:i:i:i:i:k+      k+i:i:k+nxooo#oOk+i:i:k+",
+    "              d+a:dxe%e*fofxf*e#exe%e*exa:a:a:a:a:a:eveoexeOe*e*eOe+e=e+eOe*d+d*exe+eOe=exeoeOeOexd:a:a:a:a:c*d+e=eoc*a:exe@dxd+          k+nxo%oOk+k+o@oOnok+k+i:k+k+o*ooo@ooo@oooooOo*ooo@oooOo*o*o@oooooOo%oooOoonok+i:i:i:i:i:k+oOo*oOooo%o#oOo@oOk+i:i:k+",
+    "            d+d+e*eoe%e@e*f#fxf%f@f@fof@eOa:a:a:c=d+eOeOe+e*e+eOeve*exe#e%eoeoe+exeveOe*e*fofxeveveoeOeOd*a:a:a:b:dxdxa:eoe=e+d+        k+i:o*o%oOi:n#nxk+k+i:k+n&oooooooOo*ooo#ooo@o#o#o#o#o#o@o*o*o@o#oOo@ooooo#oOoOo%o%noi:i:oOooo@o#o@o@o@o*o*ooo#o*oOk+k+",
+    "          d+d:eof%fof%f%fxe=dxd=exeve@e*e*a:a:e+eveoexe+exeoe+e*eoexeoeOeOeve%exeoeoe@exf@fofoeoexe@e#e#e*eOe=a:a:a:a:a:c+c+c*d+          k+k+n@o*k+k+k+i:k+o#ooo%ooo@o%o%o#oOooooo#ooooo%o%o%oOo*o#ooo%o@o@ooo@ooo%o*o#ooooi:k+ooo*k+k+k+k+k+k+k+k+k+o%o*o@k+k+",
+    "        d+a:eOeof%eoexc*a:a:d+c+a:a:d+eoeod:eveOe*eOexe+e+eOeOe*e@eve@e%e*e=e*e#eve*e+eoeoe*eoe+e#e#eoe@e%foeoevexa:a:a:a:b*a:d+          k+i:k+k+k+i:k+noo#o*ooo%ooooo%oOoOoOooo%oOo*o%o@oooOooo#o*oOo#o@ooo*oOo@o*o*o*ooo#o@oOo*o%k+i:k+k+k+k+k+k+k+ooooo@o*k+k+",
+    "        d+eOe+exe=e=a:e+e@evexevd:a:a:e=e*eve+e+e+eOe#e=eve+evexe*e#exeOexe=eoe*e=e*e+eoeveOe*e=eOeveOeveoeoe*exe+eOc*a:a:a:d+              k+i:i:i:k+ooo*oooooOo%o#oOo%o%o@o@ooo#o%o@ooo*o#oOo@o@o#o#o*oOo@o%o*o#oOo#oooOooooo#o@o*i:k+k+k+k+k+k+k+i:o@o%ooo#n&k+",
+    "        d+d=e=e+exb+a:eoe+eOdxc=b+b=d+e=e+exeOeOe=eoe#e*eveveOe*exexeve+exeveoe=e=e*e=eOeOeOeve+eOeveoe+exeOe+e*exeoeveoa:d+                  k+i:n*o#ooo%o*o@ooo*o%o#o@ooo#ooo%o#o@o%o#oOoOo%o%ooo#o%o@oooooOooo#o@o%oooOo%o*o#o*oOk+k+k+k+k+k+k+k+i:k+oOo%o@nOk+",
+    "        d+c+d+d=e+c+a:eveod*c+bxb+d:e+eveoe*e=eve*exeOexe*e*eve=exeOe*eOe@e=eoe+exe*e+eoeoexeOexeoe*eOeOexe=eOe*e*eveOe=eoa:d+              k+i:n*o#o@o*o@o*o%o%o*oOo#oOoooOo@ooooo@o*oooOo#o*o*oOooo@o#oOoOo@o%oOooooo*oOoOo#o@oOoOk+k+k+k+k+k+k+k+i:nOoooon&n*k+",
+    "        d+c*c:c*d+d:a:a:c+c+b=c:d:exe*g*e@eoeoeOe*eoe=e=e=eOeoeOeOe*e+e=e=eveoe=eOeveoe=exe=e=e=e+eOeoeveoe@e*eveoeoe=e+eof%a:go          jxi:n+o*o@o@o#o*o%ooo@ooo%ooo@oOo@ooo#o#ooooo@o#ooo%ooooo@o#oOoOo#o%o#o%o*o@o#ooo#o*ooo@o%k+k+k+k+k+k+k+k+k+oOo@n&nOi*k+",
+    "        d+a:b+bxb*c:b=a:a:a:a:d+e*exe=eof*e=eveoe*e=eoeOeoeoe*eOe*eoe=eoexeoeoe*eoe*eoe*exeOeoe*eoeOe+eoe*eveoe*eoeOeveOeOe*exd+          k+lxooo@ooooooo#o@ooo%ooooo@o%ooo#o%oOo@oOo@o*o#o%o*o%o@ooo%o%oooooOooo*o#o*oOooo*oOoOoooOo@o%o@oonolxl:nxnxnOnxnol*k+",
+    "          d+a:a:b+b:b+a:a:a:c=e=exe=exeveOeOe+e=e=eoe+exe*eoe*eOe+exeoe@exe=e*e@e*exeOe*eve=e+exe=eoe#evexe*e+exe#eOe=eoexeoeoa:d+      k+i:o#ooooo*o*o@oOo@o#oOo@ooo*ooo*o#ooo@ooo@o@o#ooo@o*oOooo@oOo#o@oOo*o#oOoooOoOooo@o%o@ooooooooo@o@nOnOn*m&m+n*mOi:k+",
+    "              d+a:a:a:a:a:a:dxe*e=eoeOeOe+eoeOe+eveOe=e+e=e*e%e*e+eoe=eOexe=e*e%exeve=eoe=exevexevexe+eoe*e*exevexexeoevexe=eOexd+      k+n*o*oOo@o#o*o#o#o*ooooooooo#o@o#o%o%o%o%o*ooo#o#ooo%o%o*o%oooooooOo#o#o*ooooo#o%o*oOooo*ooo#oOo%o*oon&l=i:i:i:i:k+",
+    "                g%a:a:a:a:c:d:eOexeveoe@exexexeve*eve+e+e*e+eoe+e=e*eOe*e*eOexe=e*eoeoeOeOeoe*e=eOeOeoexeoeOeoe*e+eOexe+exeve+eoa:d+  k+i:oooOo@oOooo*o@o*ooo*ooo%ooooo@o%oooooOo*oOo%ooooooooooo%o*o*ooooo*ooooo*o%ooo#o*ooooo#o*oOo@o%oOo#o#nonxm*l*i:k+",
+    "                d+a:a:a:b=d+e*eveoe%e#e*eoeoe*exexe=eOeOeve*e*exe%eOe+eoeoexeveoe*e*e=eoe@e+eve+e#eoeoeOeoe*e*e+e%eveoeOe+eoe+eoc:d+  k+k:o%ooo#o#ooo*o%oOo@o%o#o#oOo*o%o%ooo%o#oOo%o#o#o*o@oOo*o%o#o%oOooo*o*ooooo%o#oOo%o#ooo%oOoOoOo#o*ooo%o#n&mxm+k+k+",
+    "                d+a:a:cxd=eOeveoeoexe%eoe=e*eoe+e*eoe=eOeoeveoe=eoeoe=e=eve#exeoe@e%e@e%e%evexf%e%e+e%e@exe#e*e@e@e=eOeoe=e+e=e+d=d+  k+n*o@o*ooo%o@o@oOoOo%o*o@oOo*ooo@ooo#o@o@oOooo%o@oooOo@ooo*ooooo%oOo@ooo*o@o#o*o#ooo#o#ooo@oooOooooo%ooo@n*nonxn*i:k+",
+    "              d+a:b+b*d+e+e*e=exeoeoeoexeveOeoe=e+e=eOeveOeveOe*eOe+e*eOeoe+exe*eOeoeoe*e+exe*eoe*e%e*eoe*f%eoexeoe%e#eoeve*e*e=c*d+  k+noo@o#o%ooo*o%o#ooooooo%ooo#ooooo%o#o%ooo@oOooo*o%oooOoOooo%oooOo*ooo#o*ooo*ooo#o%oOo%ooo#o#ooo*oooOoooononon&n+i:k+",
+    "              d+a:cxcxd=e*eOe*exf*eoe@e*e%e#e=eve=e+eve+eoe*e=e*e=eveoeoe*eve=exexeveoe*e+eOeveoeveoexexeofoexa:      exeoe*eoe*c+a:i:i:nxo@ooo*o*o#oO      o@o%ooo*ooo@o%o%o#o*ooo%ooo%ooo%o*o%o#o*o*o*ooo*o%oooOooo#o#o%ooo*o@o#ooo%o@ooo%ooo@o%nxn*nojxk+",
+    "              d+a:d+d+exeve*evexe%eve*eOeoexeoe*e#e%e@e#e#eoe*eoexeOe%exevexe+exe*eoevexeOeOexe+exeOexe+e#e*a:  p@p@    eoe=evd+c+a:i:i:n*nooOo*o@n*  p@p@    o%oOo*o%oOo%ooooo*ooooo%ooo#o#o%o@ooo%ooooooo%o%o*oooooOo%o#o%ooo@ooo@ooo#o#o*oooon#nononok*k+",
+    "              d+a:d+d:d+exe*eOe+eoexexe#e@eoe@eOeoexe=eoeOe+e#eoex      exeOe*e=eoe=e*e+exexeve+exexe+eOeOeoa:  p@n+    eOe+eOdxc=a:i:i:nonon%oOooi:  p@n+    oooooOo@o@oOo#oooooooOooo@o*o#ooo%o*      oOo#oOoOo@o*oOoooooOo%oooOo#oOo@o*o@o@oOn@nonxn&k+k+",
+    "              d+a:d:d*d:e*eve+e*eveve%e*e+eve+eoeoexe%foe*e@eoeo  p@p@    e=exe+e=eOexe*eveO        e*eOe+e=            vov*vovodxa:i:n+nxv*v*vovo            ooo@oooOn&        o@ooooo@o%oOoolx  p@p@    ooo*o#o@o#o%o%oOooo%o#ooooo*o#oOo#o@o*nOn&nOn+i:k+",
+    "              d+a:d*d=dxdxeve+eveoe=eOe+eOe*eveOe+e+e*exe=e#e%a:  p@n+    a:eoeOeoe+e#fod*  x@x@v%v%  g#foe%eo        v+yOyOy@y@a:a:m*v*v*y@y@y@y#vo        o*ooooo%m&  p@        o@o@ooo*o#o*i:  p@n+    l*oooooOoOo@oOo%o@o@o#ooo*o#o@o@o*o@oonxnOnon*i:k+",
+    "              goa:dxc=c*d:eve+exeveve+eOe+eOe*e=exe+exexe#eof*            a:e%eoe@f#g#g%e=a:  v%v%  g#g%gxg#f@e%    voy@y@y#yOy@a:a:l+voy@y@y@y#yOyOv+    oOo@ooo*ooo@i:        o@ooooo#ooo*oO            l+o%ooooooooo#o#o@o@oOo@ooo%o*o@ooo%non*n*nOnOk+",
+    "                d+b=c=c+c:d=eve=eoeOe=e+eOeve*eov+v+v+v*vov+v+v*        a:e%fofofogx  g*gogofx    gxgoev  g#f#f*e*eoevvoy#y@y#y@voa:m&v+v+y#y#y#y#v+v*nOo%ooooo%  nxo%o*      o%o#o%  ooooooo%mx        i:v*v+v+vov+von+oOooo#ooo#oooooooOo%oononxn&n&l:k+",
+    "                d+a:c=c=c=d=d*e+e*eOeve=eve*v*v+y@y@y@y#y@y@yOy@yO    e*fofxf%f@fof%a:        a:a:      f%g*g@fof@e*exe+vov+v+v*c+a:l:non+v*v*vovon*nxo#oOooo%oomx      i:  noo%no  i:o#ooo#ooo@oo    v*y@y#y@y@y@y#y#vovoooooooo#ooo@oOooo*oOn@nOnxn&i+ix",
+    "                  d+a:c+c=cxdxeoexeoeoexe+v*voy#y@y#yOy@yOy#y#yOy@y@v+vofofxf#f#fxg*g*a:  v%v%v%v%v%  g*g@gofof@fofoe@e@e@e*exevb*a:i:m*nxo*ooooo@o@ooooo#o*ooo%o@o*n+noo*l*      i:nooOo#ooo@o#o@v+voy#y@y@y#y#y#yOyOy#vov+o#o%o%o*o*ooo@o%o#nOn*n*nxk+",
+    "                  d+c+cxcxd+d*e=e*e*e*eoe#e=v*v+y@y#y@y@y@y@y@y@y#v+voeofof@f*f#f#gxg@g%a:  wOwOwO  g#g%g#f%f*f%fof*fof*eoe*d=b=a:a:i:i:lxnOn*o#ooooo%o%oOoOo#o#o@ooo%o@oooOo%o#ooooo%oooOooo%o@oOn@v+v+y@y#y#y@y@y@y#vovoo@o*ooooo*o%o*o*nonon+n*non*i:j+",
+    "                  d+d+a:bxbxd:e*evevd+eve*eoeOeov*v*v*v*v*v+v+vov+fof%fof#f*fofof%fogog*g@g%      gogofofoeoe=e#exe@e#eod+c=a:a:a:g@  k+i:i:m+n&noooo%o@ooo%o*o@o@ooo@ooo*o#o%o%o%o*o*o%ooo@o#o#oOo*nxn*v+v+v+v+v+vov*n&o%o#o#o*o#o*o@o@n*nxmOmomOl=mok+",
+    "                  d+a:a:bxb:cxc+eOexeveOeOeoe=eve+eOe*e=eof%eoe%f#fof%f#f%f%fofof@f#fofxfof*f@e*tor+r+r+r+r+r+r+r+r+r+r+s=r+a:d+          k+i:r+w8v#r+r+r+r+r+r+r+r+r+r+w@nOo@o*oOo@oOo*oOo%o@o*o@o%o@oooon*n&n+n+nxooo%o#o*ooo@o@ooo@n*nOnom*mOmxi:i=k+",
+    "                      d+a:c+b:b+c*d+d+eve+eveoeve=e=eoe%exf*e*e@eof@f#fofoexf*f#f@f%exeveot*r+r+r+u&v#w#v#w#wOwOwOw#w@r+r+r+r+              w8r+r+r+w@w#w@w@w#w8wOw@w@v%r+r+r+wOooo@ooooooo@oOooo#oOooo%o#oooOo%o@ooo@o%ooooooo*oonxn+mOm+mom+l=i=k+",
+    "                        d+a:a:b=b:bxb+c+d+e+d=dxe*e=e+e+exeoeoexe*eof%fof%f%fofxf#eoeOd:r+r+u%u*v%w@wOwOw#wOw@wOw8w8v#v%w@v#r+r+d+      k+r+r+u&w#v#vov#w8wOw@w8w@v#v#vovov#v%r+r+l=ooo@o#o*oOoOo%oOo@o#o%o#o#o#o@o%ooo@oOo%n%n+nOm*m*m&m*m&i:i:k+",
+    "                            f#a:a:a:bxbxb+c=b=b:c*c*c*exeveOe*exe=eveOe+eOeOeveoeoeOr+r+vov%u*v#w@x@x@x@x@wOw@wOw@w@w@w#v%u*u*t+r+d+  k+r+u*u*v#v#w8w@x@x@x@x@wOw8wOw#w#wOw#v#v%u&r+r+nxn*n%ooo%o#o%o*ooo@oOooo*o*n&nxnxnon&n*mOm&m*l+i+i:i:k+",
+    "                                g@a:a:a:a:a:a:b=b*b*a:b+b*c=c+c+c:c*d*d*d=c+cxc+s=r+r+vou*u%vow@x@x@x@x@w#w#w@w@w8w#w@w#v#v#vou%t+s+i:s+t+u&v#w#w@w@w#x@x@wOw8w@w@wOw8w8w#wOvovou*v%r+r+x@m*mom+non&n*nOnonOnxnOn&m+n*mom&l*k:i:i:i:i:k+",
+    "                                          d+a:a:a:a:a:a:a:a:a:a:a:b=a:a:a:a:a:a:r+r+u*u%u%v#wOx@x@wOx@x@wOwOw@wOw8w@w8wOvov%v#v#u%t+tot+u&v#v#w8w8w#w#w#w@w8wOwOw#wOw#w@w8w#w@v#u%u*v#r+u*k+lxl:lxmxn&nOn*m&m+m&lxi:i:i:i:i:i:k+",
+    "                                            d+a:a:a:a:a:a:a:a:b:c+c=c+bxa:a:a:a:r+r+u&u%v#v%w8wOwOwOw@x@w8wOwOw@w#w#w@w@v#wOv#v#v%u&t*u&vov#w@w8w@wOw8w#w8w@w#w#w8wOwOw@w8w8w#vovou*u*r+r+l=l:lxmOn*nOn&non&nonOmxmom+mxmxm*i:k+",
+    "                                          d+a:a:a:a:a:c:d=e*eve=d=d=a:a:a:b=a:a:r+u&tou%vowOx@w@w8w8w8wOwOwOw#w@w@wOw#w#w@w#w8vov%v%v#v%vow8w#w8w8w#w@wOw#w#w@w8w#w@w@w8w8w8wOv%v#u*t+u*r+j*l:m*k+i:k:noo@oOo#o@o%n#nOnxnxn*lxi:jx                x@x@  x@x@",
+    "            x@x@  x@x@                  d+a:c*c=c:dxdxeOeoe+eOe=e*exe*e+a:a:a:a:a:t+totou%v#vow#wOw8s*s*sxsxsxs*sxsos*sos+sxs*sos+s*sxsosxsxs*sxsos*sxsos+sosxsosxs+s+w@w#wOv#v#u*tot+t*i:i:i:i:i:n+ooo*o@o*o@ooo%o%ooo#o*n@nxk:k+              x@v#v#v#v#u%y*",
+    "          x@v#v#v#v#u%y*              g#a:c+c+dxeOe*e=eOexe*eve*eoexeoe=e+fxf*e#a:a:a:a:r+r+u*v#w@w@sor+r+r+r+r+s+r+r+r+r+r+sososxr+r+r+r+r+sor+r+r+r+r+sxr+r+r+r+r+sxwOw8v#u*r+r+i:i:i:i:lxn@ooo%o*ooo%o*ooo#o#o#o*o@o%ooooo*nOi:k+              u%v#v#u%y*",
+    "            u%v#v#u%y*                exa:d+d+e=e+e*e*eOe+e*e*e=e+e+eof%fxe*exexeof@f*goexa:a:r+u*wOs*r+r+r+r+r+sxr+r+r+r+r+s+s+s*r+r+r+r+r+s+r+r+r+r+r+s*r+r+r+r+r+sov#v#r+i:i:l+oOo#ooo#o%o#ooo#o*ooo#o*o*o%ooo@o#o@o*ooo@o#o*m+k+                u%y*y*",
+    "              u%y*y*                  d+d*e*eveOe+eveveOexeOexe+eoeoe#f@f%fxe#fxfoexexe#eoe#eoa:r+u*s+r+r+r+r+r+sor+r+r+r+r+sxsxsor+r+r+r+r+s+r+r+r+r+r+sxr+r+r+r+r+s*u%r+i:n#o*oOo#oOo@o%o@ooo%ooo@o%o*ooo#oOo@oooOo*oOo*o%ooo%o#j+k+                y*",
+    "                y*                  d+eOe+e*eOeoeoexexeoe*e#e*e*e+exe=fof*fof%f*e%e*e@e@e@eva:a:a:r+s*r+r+r+r+r+sxr+r+r+r+r+sosos+r+r+r+r+r+sxr+r+r+r+r+sxr+r+r+r+r+sor+i:i:l:o#o*o#oOoOooo%o#o*ooooo%o#o#o#ooo*oOooooo@o%ooo*oOo*o*i:k+",
+    "                                  d+a:f%eOe=e+e+eoeOeOeOe=e+eoe*exeveoe*f@fof*fof%f@e#e*e#eoeoe+a:r+s+r+r+r+r+r+sor+r+r+r+r+sxsxsor+r+r+r+r+s*r+r+r+r+r+sor+r+r+r+r+s*r+i+n+ooo*oOooo@ooooooo*ooo*o@ooo#o*o#o#o*oOooo@o@o@ooo*ooo%o*l=k+",
+    "                                  d+g%e+e*e*e*e#e@e%exeoa:d:exe*exeoe@e#e#e*fof@f*e@exe@e=d=d*e=a:r+sxr+r+r+r+r+sxr+r+r+r+r+sxsos+r+r+r+r+r+s+r+r+r+r+r+sor+r+r+r+r+sxr+k:non+n@o*o#oOo%o*oOo%ooooo%o@o#o@o#nOn+nxoOoooooOooo%o%o@o@o*k+",
+    "                                d+a:goe+exe%e#eoe*eve*e*b+a:a:cxd:d:e+eoeOe@e*e*e*exeve%exd*a:a:a:s=sxr+r+r+r+r+sxr+r+r+r+r+sososxr+r+r+r+r+sor+r+r+r+r+sxr+r+r+r+r+sor+i:i:i:nxn*oooOo*o%o%o#n#nOnOn*n&n+mOjxl=nxo@oOo%o*ooooo*o%o@oOi:k+",
+    "                                d+foeoeoe@foe%eoexe#eOe*eOc*a:a:a:a:a:c=d*d*cxcxcxc+c*c:c+a:a:a:r+s*s*s*sos+sxsxs*s*s+s+s*sxsxsxsxsxsxsxs+s+sxsos+sxs+sxs+sxsxsxs*s*s*tor+i:i:l:momon*nxn+nxnonOn&m&k+i:i:i:l+n*noo@ooo%o@o#o@o@oOo*o*nxk+",
+    "                                d+f#e=fof@f%f#f@f#e@eve*eOevd*c=a:a:a:a:a:a:a:a:a:a:a:a:a:a:r+s*s+tou*u%v#v%v#v#vov#v%v#w#w8w@wOw8wOw@w@w#w#w8w8wOw@w8w@w8wOwOvovovov#t*s+s*r+i:i:i:i:i:i:i:i:i:i:i:i:j=monon*o@ooo%oOoOo%o@oOooo#oOo*nxi:jx",
+    "                                d+e+e=e*f*f#fof*f*eve+e+e*eOe+eod=c:a:a:a:a:a:a:a:a:a:a:a:s=s*s=t+t+u*u&vov#v#v#v#v%v#v%wOw#w#w8w#w@w#w#wOw@w@w8w#w#w@w#w@v#vov#v#v#u%t*s*s*s+s+i:i*j*i*i*jxl*lxl:l+mon&nxooooo%o*o#o*ooooooo#o%ooooo%nOi:k+",
+    "                        d+a:a:a:a:d+exe*exe#eoe*e@eoe*exexe=eOeOd:d*c:b+b+a:a:a:a:a:a:a:a:r+r+tot*t+tou&u%u*u&v#vov#v#v#wOwOwOwOw8w@wOw@w#wOw8w@w@w8v%v%v#v#v#vou&t*t+tot+u&r+r+i+l*l:l=l*m:m&m+m*lxnxn*nOo*o@oOooo@o#o*o%o#ooo*ooo@o#nOi:i:i:i:k+",
+    "                      d+a:g@e*a:a:c=d:eoeoeoe+evexeOe=eveOe+e+eOe*eOc*a:a:a:a:a:a:b=a:a:a:a:r+r+t+u%t+tot+u&u%u&u&v#v#v#v#w@wOwOwOw8w8w8wOw@w8w#w#v#v#v#v#v%u&u*t+tot+u*u*r+r+k:l+l+m+mOmxk:i:i:i:i:l+nonooOo%oOoOoooOooooooooo#oOoOnonoi:i:n*o@n&i:j+",
+    "                    d+a:goeoevc:a:c=c=d=eOe+e*e+e+e%eve=eveoeof*g*e@e*eve=eob+a:a:a:a:a:a:a:a:a:r+r+v#u&totou*u*u&u*u*u&v#vov#vow@w@w@wOw@w@w@v%v#vov#u&u%u*tot*t*u&v#r+r+i=l+lxi*i:i:i:i:i:m=ooo%o@oooOoOooo@o@o%oOo@ooo%o@o#o*oonOnonOi:i:n&oOoOm&k+",
+    "                    d+a:f#eoe=c+a:a:c+cxeOexeOexe*e*eOeoe+eOeoeoexe*e%e#e#e#d+a:a:eoexa:a:a:a:a:a:a:r+r+v#u&tou%u%u*u&u&u%u%v#v#v#vov#v%v#v#v#vovou%u*u%u&tot+u&v#r+r+i:kxl+i:i:i:l*k*i:i:jxo%ooooooooo#o*o%oOooo@oOo%oOo%ooo@o%n@non+n*i:j=n*o%o%n*k+",
+    "                    d+a:eOexdxbxa:a:c=cxd+eOe*eoe*eOe=eoeoe+e+e*e%e#e#exeoeoe+exe%e*a:e*exa:a:a:a:a:a:a:r+r+u*t*tot*t*u&u*u%v#v#v%v#v#v#v#v%u*u*u%u%tot*t*u&v#r+r+i:kxl=l=i:i:l+oon&n+o%o@ooooo@oooooOo@ooo#ooo@o@o%ooo#o@o%oOoon&nOnOkxi:m+nOnxnOl=k+",
+    "                      d+b+d+cxa:a:a:a:bxcxcxd+d=evexfof*f#fxe@e@exe#exeoeoeOe%e@e%exa:evc*a:b=a:a:a:a:a:a:a:r+r+t*u*t+t*tot*t*t+u%u%u%u%u&u%u*t+totot+u*u*r+r+i:k+l*lxlxixi:l+i:n&i:n+ooo@o@oOoOo#o@oooOo#o#o@ooo*o%oooOooo#nxnOn&nomOi:i=m*m&mol+i:j:",
+    "                        d+a:bxbxa:a:a:b*c:cxc*d+d=e=e=eoe*eoeOe=e+e=eoeveve+e*eoe+e+d*d*cxc=b+a:a:a:b*a:a:a:a:a:a:r+r+u*t*t+tot+t*tou%t*t+t+t*tou%u*r+r+i:i:l:k+lxl+l=m=i:i:mon&nonOo#o*o*o@ooo*o@oooOo#o%oooooOooo%oooooOn*n&nxn&m+i:i:mOmol=i:i:j+",
+    "                          g#a:a:a:a:a:a:a:c*c+b:b+c+cxeOexe=e+eoexeoexeOeoexeoe+e+d=c=c*b:cxb:a:a:a:a:a:a:a:a:a:a:a:a:a:r+t*u%u*tot+t+totou%u%r+r+i:i:i=l:l=lxl=lxl:l*m*i*i:momxnxnOnOnxo*o*oooOo@o#o%o%ooo*ooo#o@n*nOnOn*n+mxnol+i:i:i:i:i:i:k+",
+    "                                        d+a:a:cxb+bxbxb+c=d+d+d:d*e*e=e=e*exe*exd+c=c+bxb*bxa:a:a:a:a:a:a:a:bxcxb*a:a:a:a:a:a:r+r+t*u%t+r+r+i:i:k:l+lxl+lxl:l+l:l*i:i:i:i*i:k*m*n+n*nOnon&o*o@o*oooOo%oOo@nonxn*n&n+nonon&nxl+i:i:k+",
+    "                                            d+a:a:a:b*b*c+c+c+cxc*c*c:dxdxeveOe+cxbxb:b:c*a:a:a:a:a:a:a:a:a:a:a:b+a:a:a:a:d+    for+r+r+      k+i:i:j*lxl:k:i:i:i:i:i:i:i:i:i:l+mOm&mOn&nxnon%nOn+nonxn&n+n&n&nOn&n&m&l+i:i:i:k+",
+    "                                                f%a:a:a:a:a:a:a:b+c=c+c:c=c*c=c+c:b+b:b:a:a:e*            e*a:a:a:a:a:d+                          k+i:i:i:i:i:i:            k+i:k:m*mom+n*mOm&mOmxm&m&mxm&l=k=i:i:i:i:i:k+",
+    "                                                          f*d+d+d+d+d+d+d+d+d+d+d+d+d+d+d+                                                                                    i+k+k+k+k+k+k+k+k+k+k+k+k+k+k+k+i=",
+    ""
+  ],
+  "love": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                                                                                                      p@p@p@p@p@  p@p@p@p@p@        p@p@p@    p@      p@    p@p@p@",
+    "                                                                                                          p@      p@              p@      p@  p@p@  p@p@  p@      p@",
+    "                                                                                                          p@      p@              p@      p@  p@  p@  p@  p@      p@",
+    "                                                                                                          p@      p@p@p@p@        p@p@p@p@p@  p@  p@  p@  p@      p@",
+    "                                                                                                          p@      p@              p@      p@  p@      p@  p@      p@",
+    "                                                                                                          p@      p@              p@      p@  p@      p@  p@      p@",
+    "                                                                                                          p@      p@p@p@p@p@      p@      p@  p@      p@    p@p@p@",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+};
+preparar();
+</script>
+</body>
+</html>
